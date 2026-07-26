@@ -1,0 +1,4 @@
+# ignore raw data pdfs
+
+data.raw/
+*.pdf
