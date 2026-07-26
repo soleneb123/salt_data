@@ -48,6 +48,20 @@ class Invoice:
             f"calls_foreign_cost={self.calls_foreign_cost!r})"
         )
 
+    def to_dict(self) -> dict:
+        # Turns the object into a plain dict, ready for json.dump
+        return {
+            "invoice_number": self.invoice_number,
+            "invoice_date": self.invoice_date,
+            "amount_due": self.amount_due,
+            "due_date": self.due_date,
+            "internet_ch": self.internet_ch,
+            "internet_foreign": self.internet_foreign,
+            "calls_ch_duration": self.calls_ch_duration,
+            "calls_foreign_duration": self.calls_foreign_duration,
+            "calls_foreign_cost": self.calls_foreign_cost,
+        }
+    
 # --- Stage 1: get raw text out of the PDF --------------------------------
 
 def extract_text(pdf_path: Path) -> str:
@@ -61,37 +75,37 @@ def extract_text(pdf_path: Path) -> str:
 
 # --- Stage 2: pull specific fields out of that text -----------------------
 
-def find_invoice_number(text: str) -> str | None:
+def find_invoice_number(text: str) -> float | None:
     # Looks for "Numéro de facture" followed by digits
     match = re.search(r"Num[ée]ro de facture\s+(\d+)", text)
-    return match.group(1) if match else None
+    return float(match.group(1)) if match else None
 
 def find_invoice_date(text: str) -> str | None:
     # Looks for "Date de facturation" followed by a date like 02.04.2026
     match = re.search(r"Date de facturation\s+(\d{2}\.\d{2}\.\d{4})", text)
     return match.group(1) if match else None
 
-def find_amount_due(text: str) -> str | None:
+def find_amount_due(text: str) -> float | None:
     # Looks for "Montant à régler" followed by "CHF" and a number
     match = re.search(r"Montant [àa] r[ée]gler.*?CHF\s+([\d.]+)", text)
-    return match.group(1) if match else None
+    return float(match.group(1)) if match else None
 
 def find_due_date(text: str) -> str | None:
     # Looks for "jusqu'au" followed by a date
     match = re.search(r"jusqu.{1,3}au\s+(\d{2}\.\d{2}\.\d{4})", text)
     return match.group(1) if match else None
 
-def find_internet_ch(text: str) -> str | None:
+def find_internet_ch(text: str) -> float | None:
     # Looks for "Internet en Suisse" followed by a number and "GB"
     match = re.search(r"Internet en Suisse\s+([\d.]+)\s*GB", text)
-    return match.group(1) if match else None
+    return float(match.group(1)) if match else None
 
-def find_internet_foreign(text: str) -> str | None:
+def find_internet_foreign(text: str) -> float | None:
     # Looks for "Internet depuis l'étranger" followed by a number and "MB"
     match = re.search(r"Internet depuis l'étranger\s+([\d.]+)\s*MB", text)
-    return match.group(1) if match else None
+    return float(match.group(1)) if match else None
 
-def find_calls_ch_duration(text: str) -> str | None:
+def find_calls_ch_duration(text: str) -> float | None:
     # Looks for "Appels en Suisse" followed by a duration
     match = re.search(r"Appels en Suisse\s+([\d:]+)", text)
     return match.group(1) if match else None
